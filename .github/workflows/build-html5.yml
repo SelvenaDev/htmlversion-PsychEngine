@@ -71,6 +71,18 @@ jobs:
           p.write_text(s.replace(old, new), encoding='utf-8')
           PY
 
+      - name: Provide libffi compatibility for webify
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! ldconfig -p | grep -q 'libffi\.so\.6'; then
+            LIBFFI8="$(ldconfig -p | awk '/libffi\.so\.8/{print $NF; exit}')"
+            test -n "$LIBFFI8"
+            mkdir -p "$RUNNER_TEMP/libffi-compat"
+            ln -s "$LIBFFI8" "$RUNNER_TEMP/libffi-compat/libffi.so.6"
+            echo "LD_LIBRARY_PATH=$RUNNER_TEMP/libffi-compat${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          fi
+
       - name: Build HTML5
         run: haxelib run lime build html5 -verbose
 
