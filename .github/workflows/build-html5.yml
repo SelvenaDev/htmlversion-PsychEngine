@@ -69,6 +69,27 @@ jobs:
           if old not in s:
               raise SystemExit('Expected FlxAnimate HTML5 block was not found')
           p.write_text(s.replace(old, new), encoding='utf-8')
+
+          animate = p.parent.parent / 'FlxAnimate.hx'
+          animate_s = animate.read_text(encoding='utf-8')
+          animate_s = animate_s.replace('#if sys', '#if (sys && !html5)')
+          animate_s = animate_s.replace(
+              "if(trimmed == '.json') myJson = sys.io.File.getContent(myJson); //is a path",
+              """#if (sys && !html5)
+              if(trimmed == '.json') myJson = sys.io.File.getContent(myJson); //is a path
+          #else
+              if(trimmed == '.json') myJson = openfl.Assets.getText(myJson); //is an asset path
+          #end""",
+          )
+          animate_s = animate_s.replace(
+              'myData = sys.io.File.getContent(pathOrStr);',
+              """#if (sys && !html5)
+              myData = sys.io.File.getContent(pathOrStr);
+          #else
+              myData = openfl.Assets.getText(pathOrStr);
+          #end""",
+          )
+          animate.write_text(animate_s, encoding='utf-8')
           PY
 
       - name: Provide libffi compatibility for webify
