@@ -1,0 +1,89 @@
+name: Build and Deploy HTML5
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: '4.3.3'
+
+      - name: Setup Haxelib
+        run: |
+          mkdir -p "$HOME/haxelib"
+          printf '%s\n' "$HOME/haxelib" | haxelib setup
+
+      - name: Install Haxe dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          haxelib install openfl 9.3.2 --always
+          haxelib install flixel 5.5.0 --always
+          haxelib install flixel-addons 3.2.1 --always
+          haxelib install flixel-tools 1.5.1 --always
+          haxelib install flixel-ui 2.5.0 --always
+          haxelib install tjson 1.4.0 --always
+          haxelib git lime https://github.com/AlafandyPorting/lime-0.7.3 main --always
+          haxelib git flxanimate https://github.com/ShadowMario/flxanimate.git dev --always
+
+      - name: Patch FlxAnimate for HTML5/OpenFL
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path.home() / 'haxelib' / 'flxanimate' / 'flxanimate' / 'display' / 'FlxAnimateFilterRenderer.hx'
+          s = p.read_text()
+          old = '''\t\t#if (js && html5)\n\t\tImageCanvasUtil.convertToCanvas(bmp.image);\n\t\tvar renderer = new CanvasRenderer(bmp.image.buffer.__srcContext);\n\t\t#else\n\t\tvar renderer = new CairoRenderer(new Cairo(bmp.getSurface()));\n\t\t#end\n\n\t\tsetRenderer(renderer, bmp.rect);\n\t\trenderer.__setBlendMode(blend);\n\n\t\t#if (js && html5)\n\t\tbmp.__drawCanvas(bitmap, renderer);\n\t\t#else\n\t\tbmp.__drawCairo(bitmap, renderer);\n\t\t#end'''
+          new = '''\t\t#if (js && html5)\n\t\t// OpenFL no longer exposes the internal canvas fields used by older FlxAnimate releases.\n\t\treturn bmp;\n\t\t#else\n\t\tvar renderer = new CairoRenderer(new Cairo(bmp.getSurface()));\n\t\tsetRenderer(renderer, bmp.rect);\n\t\trenderer.__setBlendMode(blend);\n\t\tbmp.__drawCairo(bitmap, renderer);\n\t\t#end'''
+          if old not in s:
+              raise SystemExit('Expected FlxAnimate HTML5 block was not found')
+          p.write_text(s.replace(old, new))
+          PY
+
+      - name: Build HTML5
+        run: haxelib run lime build html5 -verbose
+
+      - name: Upload HTML5 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: psych-engine-html5
+          path: export/release/html5/bin
+          if-no-files-found: error
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: export/release/html5/bin
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
