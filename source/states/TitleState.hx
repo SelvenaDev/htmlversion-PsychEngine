@@ -82,6 +82,8 @@ class TitleState extends MusicBeatState
 		FlxG.keys.preventDefaultKeys = [TAB];
 
 		curWacky = FlxG.random.getObject(getIntroTextShit());
+		if (curWacky == null || curWacky.length < 2 || curWacky[0] == null || curWacky[1] == null)
+			curWacky = ['Friday Night Funkin', ''];
 
 		super.create();
 
