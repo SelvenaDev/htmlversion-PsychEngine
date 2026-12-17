@@ -623,6 +623,7 @@ class PlayState extends MusicBeatState
 
 		if (Main.isMobileRuntime())
 		{
+			ClientPrefs.data.controlsAlpha = 0.6;
 			addMobileControls();
 			mobileControls.instance.visible = true;
 			mobileControls.onButtonDown.add(onButtonPress);
