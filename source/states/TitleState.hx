@@ -88,6 +88,11 @@ class TitleState extends MusicBeatState
 		FlxG.save.bind('funkin', CoolUtil.getSavePath());
 
 		ClientPrefs.loadPrefs();
+		#if html5
+		// WebGL shader sources used by the desktop build are not compatible
+		// with every browser/GPU. Keep the HTML5 build on the stable path.
+		ClientPrefs.data.shaders = false;
+		#end
 
 		#if CHECK_FOR_UPDATES
 		if(ClientPrefs.data.checkForUpdates && !closedState) {
