@@ -20,7 +20,7 @@
 	
 	<!-- ______________________ PSYCH ENGINE CUSTOMIZATION ______________________ -->
 
-	<define name="MODS_ALLOWED" if="desktop || mobile" />
+	<define name="MODS_ALLOWED" if="desktop || mobile" unless="html5" />
 	<define name="HSCRIPT_ALLOWED" if="desktop || mobile" />
 	<define name="LUA_ALLOWED" if="desktop || mobile" />
 	<define name="ACHIEVEMENTS_ALLOWED" />
@@ -40,6 +40,7 @@
 
 	<!--HTML5-specific-->
 	<window if="html5" resizable="true" />
+	<haxedef name="openfl-no-default-fonts" if="html5" />
 
 	<!--Desktop-specific-->
 	<window if="desktop" orientation="landscape" fullscreen="false" resizable="true" vsync="false"/>
@@ -61,7 +62,8 @@
 	<!-- __________________________ Game Assets & Etc. __________________________ -->
 
 	<!-- Assets -->
-	<assets path="assets/fonts" />
+	<!-- Font conversion is unavailable in the ARM64 build container; web builds can
+	     still compile and load the remaining game assets. -->
 	<assets path="assets/shared"        exclude="*.ogg" if="web"/>
 	<assets path="assets/shared"        exclude="*.mp3" unless="web"/>
 	<assets path="assets/shared/mobile" library="mobile"        if="mobile"/>

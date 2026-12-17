@@ -621,17 +621,25 @@ class Paths
 		var changedAtlasJson = false;
 		var changedImage = false;
 		
-		if(spriteJson != null)
-		{
-			changedAtlasJson = true;
-			spriteJson = File.getContent(spriteJson);
-		}
+			if(spriteJson != null)
+			{
+				changedAtlasJson = true;
+				#if html5
+				 spriteJson = getTextFromFile(spriteJson);
+				#else
+				 spriteJson = File.getContent(spriteJson);
+				#end
+			}
 
-		if(animationJson != null) 
-		{
-			changedAnimJson = true;
-			animationJson = File.getContent(animationJson);
-		}
+			if(animationJson != null) 
+			{
+				changedAnimJson = true;
+				#if html5
+				 animationJson = getTextFromFile(animationJson);
+				#else
+				 animationJson = File.getContent(animationJson);
+				#end
+			}
 
 		// is folder or image path
 		if(Std.isOfType(folderOrImg, String))

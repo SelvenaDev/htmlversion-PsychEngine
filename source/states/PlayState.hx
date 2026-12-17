@@ -621,12 +621,13 @@ class PlayState extends MusicBeatState
 			}
 		#end
 
-		#if mobile
-		addMobileControls();
-		mobileControls.instance.visible = true;
-		mobileControls.onButtonDown.add(onButtonPress);
-		mobileControls.onButtonUp.add(onButtonRelease);
-		#end
+		if (Main.isMobileRuntime())
+		{
+			addMobileControls();
+			mobileControls.instance.visible = true;
+			mobileControls.onButtonDown.add(onButtonPress);
+			mobileControls.onButtonUp.add(onButtonRelease);
+		}
 
 		startCallback();
 		RecalculateRating();
@@ -651,12 +652,13 @@ class PlayState extends MusicBeatState
 		cacheCountdown();
 		cachePopUpScore();
 
-		#if mobile
-		#if !android
-		addTouchPad("NONE", "P");
- 		addTouchPadCamera();
-		#end
-		#end
+		if (Main.isMobileRuntime())
+		{
+			#if !android
+			addTouchPad("NONE", "P");
+	 		addTouchPadCamera();
+			#end
+		}
 
 		super.create();
 		Paths.clearUnusedMemory();
@@ -963,9 +965,8 @@ class PlayState extends MusicBeatState
 
 	public function startCountdown()
 	{
-		#if mobile
-		mobileControls.instance.visible = true;
-		#end
+		if (Main.isMobileRuntime() && mobileControls != null)
+			mobileControls.instance.visible = true;
 		
 		if(startedCountdown) {
 			callOnScripts('onStartCountdown');
@@ -1677,30 +1678,20 @@ class PlayState extends MusicBeatState
 			botplayTxt.alpha = 1 - Math.sin((Math.PI * botplaySine) / 180);
 		}
 
-		#if mobile
-		if ((controls.PAUSE
-			 #if android
-			 || FlxG.android.justReleased.BACK
-			 #else
-			 || touchPad.buttonP.justPressed
-			 #end)
-			 && (startedCountdown && canPause))
-		{
-			var ret:Dynamic = callOnScripts('onPause', null, true);
-			if(ret != LuaUtils.Function_Stop) {
-				openPauseMenu();
-			}
-		}
-		#else
-		if (controls.PAUSE && startedCountdown && canPause)
-		{
-			var ret:Dynamic = callOnScripts('onPause', null, true);
-			if(ret != LuaUtils.Function_Stop)
+			if ((controls.PAUSE
+				#if mobile
+				 || FlxG.android.justReleased.BACK
+				#end
+				#if !android
+				 || (Main.isMobileRuntime() && touchPad != null && touchPad.buttonP.justPressed)
+				#end)
+				&& (startedCountdown && canPause))
 			{
-				openPauseMenu();
+				var ret:Dynamic = callOnScripts('onPause', null, true);
+				if(ret != LuaUtils.Function_Stop) {
+					openPauseMenu();
+				}
 			}
-		}
-		#end
 
 		if(!endingSong && !inCutscene && allowDebugKeys)
 		{
@@ -2331,13 +2322,15 @@ class PlayState extends MusicBeatState
 	public var transitioning = false;
 	public function endSong()
 	{
-		#if mobile
-		mobileControls.instance.visible =
-		#if !android
-		touchPad.visible =
-		#end
-		false;
-		#end
+		if (Main.isMobileRuntime())
+		{
+			if (mobileControls != null)
+				mobileControls.instance.visible = false;
+			#if !android
+			if (touchPad != null)
+				touchPad.visible = false;
+			#end
+		}
 		
 		//Should kill you if you tried to cheat
 		if(!startingSong) {

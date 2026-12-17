@@ -121,9 +121,9 @@ class CoolUtil
 			#end
 			Sys.command(command, [folder]);
 			trace('$command $folder');
-		#else
-			FlxG.error("Platform is not supported for CoolUtil.openFolder");
-		#end
+			#else
+				trace("Platform is not supported for CoolUtil.openFolder");
+			#end
 	}
 
 	/**

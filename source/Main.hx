@@ -43,11 +43,23 @@ class Main extends Sprite
 
 	public static var fpsVar:FPSCounter;
 
-	#if mobile
-	public static final platform:String = "Phones";
-	#else
-	public static final platform:String = "PCs";
-	#end
+	public static var platform(get, never):String;
+
+	public static inline function isMobileRuntime():Bool
+	{
+		#if mobile
+		return true;
+		#elseif html5
+		return FlxG.onMobile;
+		#else
+		return false;
+		#end
+	}
+
+	static function get_platform():String
+	{
+		return isMobileRuntime() ? "Phones" : "PCs";
+	}
 
 	// You can pretty much ignore everything from here on - your code should go in your states.
 
