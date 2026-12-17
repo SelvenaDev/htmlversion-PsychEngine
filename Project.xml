@@ -82,7 +82,8 @@
 	     request hundreds of assets before the title screen appears. -->
 	<library name="videos"        preload="false" if="VIDEOS_ALLOWED"/>
 	<library name="songs"         preload="false" />
-	<library name="week_assets"   preload="false" />
+	<!-- Week metadata is required by Story/Freeplay before a song is selected. -->
+	<library name="week_assets"   preload="true" />
 
 	<!--<define name="CHECK_FOR_UPDATES" if="officialBuild" />-->
 
