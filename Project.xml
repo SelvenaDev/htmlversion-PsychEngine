@@ -78,9 +78,11 @@
 		<assets path="assets/secrets" rename="assets/shared" exclude="*.mp3"  unless="web"/>
 	</section>
 
-	<library name="videos"        preload="true" if="VIDEOS_ALLOWED"/>
-	<library name="songs"         preload="true" />
-	<library name="week_assets"   preload="true" />
+	<!-- Load large libraries on demand; preloading them makes the HTML5 build
+	     request hundreds of assets before the title screen appears. -->
+	<library name="videos"        preload="false" if="VIDEOS_ALLOWED"/>
+	<library name="songs"         preload="false" />
+	<library name="week_assets"   preload="false" />
 
 	<!--<define name="CHECK_FOR_UPDATES" if="officialBuild" />-->
 
