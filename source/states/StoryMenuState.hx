@@ -456,10 +456,12 @@ class StoryMenuState extends MusicBeatState
 		updateText();
 	}
 
-	function weekIsLocked(name:String):Bool {
-		var leWeek:WeekData = WeekData.weeksLoaded.get(name);
-		return (!leWeek.startUnlocked && leWeek.weekBefore.length > 0 && (!weekCompleted.exists(leWeek.weekBefore) || !weekCompleted.get(leWeek.weekBefore)));
-	}
+		function weekIsLocked(name:String):Bool {
+			var leWeek:WeekData = WeekData.weeksLoaded.get(name);
+			if (leWeek == null || leWeek.weekBefore == null || leWeek.weekBefore.length == 0)
+				return false;
+			return (!leWeek.startUnlocked && (!weekCompleted.exists(leWeek.weekBefore) || !weekCompleted.get(leWeek.weekBefore)));
+		}
 
 	function updateText()
 	{

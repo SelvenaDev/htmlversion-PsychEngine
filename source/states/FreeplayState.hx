@@ -202,10 +202,12 @@ class FreeplayState extends MusicBeatState
 		songs.push(new SongMetadata(songName, weekNum, songCharacter, color));
 	}
 
-	function weekIsLocked(name:String):Bool {
-		var leWeek:WeekData = WeekData.weeksLoaded.get(name);
-		return (!leWeek.startUnlocked && leWeek.weekBefore.length > 0 && (!StoryMenuState.weekCompleted.exists(leWeek.weekBefore) || !StoryMenuState.weekCompleted.get(leWeek.weekBefore)));
-	}
+		function weekIsLocked(name:String):Bool {
+			var leWeek:WeekData = WeekData.weeksLoaded.get(name);
+			if (leWeek == null || leWeek.weekBefore == null || leWeek.weekBefore.length == 0)
+				return false;
+			return (!leWeek.startUnlocked && (!StoryMenuState.weekCompleted.exists(leWeek.weekBefore) || !StoryMenuState.weekCompleted.get(leWeek.weekBefore)));
+		}
 
 	var instPlaying:Int = -1;
 	public static var vocals:FlxSound = null;
