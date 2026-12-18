@@ -318,12 +318,17 @@ class StoryMenuState extends MusicBeatState
 				PlayState.isStoryMode = true;
 				selectedWeek = true;
 	
-				var diffic = Difficulty.getFilePath(curDifficulty);
-				if(diffic == null) diffic = '';
-	
-				PlayState.storyDifficulty = curDifficulty;
-	
-				PlayState.SONG = Song.loadFromJson(PlayState.storyPlaylist[0].toLowerCase() + diffic, PlayState.storyPlaylist[0].toLowerCase());
+					var diffic = Difficulty.getFilePath(curDifficulty);
+					if(diffic == null) diffic = '';
+
+					PlayState.storyDifficulty = curDifficulty;
+					if (PlayState.storyPlaylist == null || PlayState.storyPlaylist.length == 0 || PlayState.storyPlaylist[0] == null)
+					{
+						trace('Cannot start story week: first song is missing');
+						return;
+					}
+					var firstSong:String = Std.string(PlayState.storyPlaylist[0]);
+					PlayState.SONG = Song.loadFromJson(firstSong.toLowerCase() + diffic, firstSong.toLowerCase());
 				PlayState.campaignScore = 0;
 				PlayState.campaignMisses = 0;
 			}
