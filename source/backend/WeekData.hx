@@ -67,6 +67,15 @@ class WeekData {
 			if(Reflect.fields(this).contains(field)) // Reflect.hasField() won't fucking work :/
 				Reflect.setProperty(this, field, Reflect.getProperty(weekFile, field));
 
+		// Some HTML5 asset loads can return partial week metadata. Normalize
+		// optional fields before Story/Freeplay iterate over them.
+		if (songs == null) songs = [];
+		if (weekCharacters == null) weekCharacters = ['dad', 'bf', 'gf'];
+		if (weekBefore == null) weekBefore = '';
+		if (weekName == null) weekName = fileName;
+		if (storyName == null) storyName = weekName;
+		if (freeplayColor == null) freeplayColor = [146, 113, 253];
+
 		this.fileName = fileName;
 	}
 
