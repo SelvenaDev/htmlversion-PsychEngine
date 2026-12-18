@@ -90,12 +90,16 @@ class Song
 		this.bpm = bpm;
 	}
 
-	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
-	{
-		var rawJson = null;
-		
-		var formattedFolder:String = Paths.formatToSongPath(folder);
-		var formattedSong:String = Paths.formatToSongPath(jsonInput);
+		public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
+		{
+			var rawJson = null;
+
+			if (jsonInput == null || jsonInput.length == 0)
+				jsonInput = 'tutorial';
+			if (folder == null || folder.length == 0)
+				folder = jsonInput;
+			var formattedFolder:String = Paths.formatToSongPath(folder);
+			var formattedSong:String = Paths.formatToSongPath(jsonInput);
 		#if MODS_ALLOWED
 		var moddyFile:String = Paths.modsJson(formattedFolder + '/' + formattedSong);
 		if(FileSystem.exists(moddyFile)) {
